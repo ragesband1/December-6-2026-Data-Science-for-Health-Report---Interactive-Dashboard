@@ -1,0 +1,1729 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Data Science for Health Report - Interactive Dashboard</title>
+    
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        :root {
+            --primary-color: #2c3e50;
+            --secondary-color: #3498db;
+            --danger-color: #e74c3c;
+            --success-color: #27ae60;
+            --warning-color: #f39c12;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+        
+        .navbar-custom {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            box-shadow: 0 2px 20px rgba(0,0,0,0.1);
+            padding: 1rem 2rem;
+            position: fixed;
+            width: 100%;
+            top: 0;
+            z-index: 1000;
+            transition: all 0.3s ease;
+        }
+        
+        .navbar-custom.scrolled {
+            padding: 0.5rem 2rem;
+            background: rgba(255, 255, 255, 0.98);
+        }
+        
+        .nav-brand {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: var(--primary-color);
+        }
+        
+        .nav-link-custom {
+            color: var(--primary-color);
+            font-weight: 500;
+            transition: all 0.3s;
+            padding: 0.5rem 1rem;
+            border-radius: 8px;
+        }
+        
+        .nav-link-custom:hover {
+            background: var(--secondary-color);
+            color: white;
+            transform: translateY(-2px);
+        }
+        
+        .hero-section {
+            margin-top: 80px;
+            padding: 4rem 2rem;
+            text-align: center;
+            color: white;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .hero-title {
+            font-size: 3rem;
+            font-weight: bold;
+            margin-bottom: 1rem;
+            animation: fadeInUp 1s ease;
+        }
+        
+        .hero-subtitle {
+            font-size: 1.3rem;
+            opacity: 0.9;
+            animation: fadeInUp 1.2s ease;
+        }
+        
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .main-container {
+            max-width: 1400px;
+            margin: 2rem auto;
+            padding: 0 2rem;
+        }
+        
+        .health-card {
+            background: white;
+            border-radius: 20px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.1);
+            transition: all 0.3s ease;
+            border: none;
+        }
+        
+        .health-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 50px rgba(0,0,0,0.15);
+        }
+        
+        .card-header-custom {
+            background: linear-gradient(135deg, var(--secondary-color), #2980b9);
+            color: white;
+            padding: 1.5rem;
+            border-radius: 15px 15px 0 0;
+            margin: -2rem -2rem 2rem -2rem;
+        }
+        
+        .form-control-custom {
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            padding: 0.8rem;
+            transition: all 0.3s;
+        }
+        
+        .form-control-custom:focus {
+            border-color: var(--secondary-color);
+            box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.1);
+        }
+        
+        .btn-custom {
+            background: linear-gradient(135deg, var(--secondary-color), #2980b9);
+            color: white;
+            border: none;
+            padding: 0.8rem 2rem;
+            border-radius: 10px;
+            font-weight: 600;
+            transition: all 0.3s;
+            cursor: pointer;
+        }
+        
+        .btn-custom:hover {
+            transform: scale(1.05);
+            box-shadow: 0 5px 20px rgba(52, 152, 219, 0.4);
+        }
+        
+        .btn-danger-custom {
+            background: linear-gradient(135deg, var(--danger-color), #c0392b);
+        }
+        
+        .btn-success-custom {
+            background: linear-gradient(135deg, var(--success-color), #229954);
+        }
+        
+        .progress-custom {
+            height: 30px;
+            border-radius: 15px;
+            background: #ecf0f1;
+            overflow: hidden;
+        }
+        
+        .progress-bar-custom {
+            background: linear-gradient(90deg, var(--success-color), var(--warning-color));
+            border-radius: 15px;
+            transition: width 1s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+        }
+        
+        .risk-indicator {
+            padding: 1rem;
+            border-radius: 10px;
+            margin: 0.5rem 0;
+            font-weight: 600;
+            text-align: center;
+        }
+        
+        .risk-low {
+            background: #d5f4e6;
+            color: var(--success-color);
+            border-left: 4px solid var(--success-color);
+        }
+        
+        .risk-medium {
+            background: #fef9e7;
+            color: var(--warning-color);
+            border-left: 4px solid var(--warning-color);
+        }
+        
+        .risk-high {
+            background: #fadbd8;
+            color: var(--danger-color);
+            border-left: 4px solid var(--danger-color);
+        }
+        
+        .vr-container {
+            perspective: 1000px;
+            height: 400px;
+            position: relative;
+            overflow: hidden;
+            border-radius: 20px;
+            background: linear-gradient(135deg, #1a1a2e, #16213e);
+        }
+        
+        .vr-scene {
+            width: 100%;
+            height: 100%;
+            transform-style: preserve-3d;
+            transition: transform 0.5s ease;
+        }
+        
+        .vr-element {
+            position: absolute;
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(5px);
+            border: 2px solid rgba(255, 255, 255, 0.2);
+            border-radius: 10px;
+            padding: 1rem;
+            color: white;
+            transition: all 0.3s;
+        }
+        
+        .audio-controls {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            z-index: 1000;
+            display: flex;
+            gap: 10px;
+        }
+        
+        .audio-btn {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            border: none;
+            background: white;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.2);
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+        }
+        
+        .audio-btn:hover {
+            transform: scale(1.1);
+        }
+        
+        .vault-container {
+            background: linear-gradient(135deg, #2c3e50, #34495e);
+            border-radius: 20px;
+            padding: 2rem;
+            color: white;
+        }
+        
+        .vault-item {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            padding: 1rem;
+            margin: 0.5rem 0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: all 0.3s;
+        }
+        
+        .vault-item:hover {
+            background: rgba(255, 255, 255, 0.15);
+            transform: translateX(5px);
+        }
+        
+        .chart-container {
+            position: relative;
+            height: 300px;
+            margin: 2rem 0;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+        
+        .pulse-animation {
+            animation: pulse 2s infinite;
+        }
+        
+        @media (max-width: 768px) {
+            .hero-title {
+                font-size: 2rem;
+            }
+            
+            .hero-subtitle {
+                font-size: 1rem;
+            }
+            
+            .main-container {
+                padding: 0 1rem;
+            }
+        }
+        
+        .info-box {
+            background: #e8f4f8;
+            border-left: 4px solid var(--secondary-color);
+            padding: 1rem;
+            border-radius: 5px;
+            margin: 1rem 0;
+        }
+        
+        .warning-box {
+            background: #fff3cd;
+            border-left: 4px solid var(--warning-color);
+            padding: 1rem;
+            border-radius: 5px;
+            margin: 1rem 0;
+        }
+        
+        .danger-box {
+            background: #f8d7da;
+            border-left: 4px solid var(--danger-color);
+            padding: 1rem;
+            border-radius: 5px;
+            margin: 1rem 0;
+        }
+        
+        @keyframes slideIn {
+            from { transform: translateX(400px); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+        @keyframes slideOut {
+            from { transform: translateX(0); opacity: 1; }
+            to { transform: translateX(400px); opacity: 0; }
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation Bar -->
+    <nav class="navbar navbar-custom">
+        <div class="container-fluid">
+            <a class="navbar-brand nav-brand" href="#">
+                <i class="fas fa-heartbeat me-2"></i>Health Data Science
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item">
+                        <a class="nav-link nav-link-custom" href="#dashboard"><i class="fas fa-chart-line me-1"></i>Dashboard</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link nav-link-custom" href="#calculator"><i class="fas fa-calculator me-1"></i>Calculator</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link nav-link-custom" href="#risks"><i class="fas fa-exclamation-triangle me-1"></i>Risk Analysis</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link nav-link-custom" href="#vr-section"><i class="fas fa-vr-cardboard me-1"></i>VR View</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link nav-link-custom" href="#vault"><i class="fas fa-lock me-1"></i>Vault</a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="hero-section">
+        <h1 class="hero-title">
+            <i class="fas fa-heart-pulse me-3"></i>
+            Complete Health Data Science Report
+        </h1>
+        <p class="hero-subtitle">
+            Interactive Analysis for Diabetes, Cholesterol & Weight Management | Age 27 Profile
+        </p>
+        <div class="mt-4">
+            <button class="btn btn-light btn-lg me-2" onclick="playWelcomeSound()">
+                <i class="fas fa-volume-up me-2"></i>Play Welcome Audio
+            </button>
+            <button class="btn btn-outline-light btn-lg" onclick="startAIVoice()">
+                <i class="fas fa-robot me-2"></i>AI Voice Guide
+            </button>
+        </div>
+    </section>
+
+    <!-- Main Content -->
+    <div class="main-container">
+        
+        <!-- User Profile Input Section -->
+        <div class="health-card" id="dashboard">
+            <div class="card-header-custom">
+                <h3><i class="fas fa-user-circle me-2"></i>Your Health Profile</h3>
+                <p class="mb-0">Enter your current health metrics for personalized analysis</p>
+            </div>
+            
+            <div class="row g-4">
+                <div class="col-md-4">
+                    <label class="form-label fw-bold">Current Weight (kg)</label>
+                    <input type="number" id="currentWeight" class="form-control form-control-custom" 
+                           placeholder="e.g., 65" min="30" max="150" onchange="updateAnalysis()">
+                    <small class="text-muted">Range: 30-100+ kg</small>
+                </div>
+                
+                <div class="col-md-4">
+                    <label class="form-label fw-bold">Age</label>
+                    <input type="number" id="userAge" class="form-control form-control-custom" 
+                           value="27" min="18" max="100" onchange="updateAnalysis()">
+                </div>
+                
+                <div class="col-md-4">
+                    <label class="form-label fw-bold">Blood Sugar Level (mg/dL)</label>
+                    <input type="number" id="bloodSugar" class="form-control form-control-custom" 
+                           placeholder="e.g., 95" min="40" max="400" onchange="updateAnalysis()">
+                    <small class="text-muted">Normal: 70-99 | Prediabetes: 100-125 | Diabetes: 126+</small>
+                </div>
+                
+                <div class="col-md-4">
+                    <label class="form-label fw-bold">Cholesterol (mg/dL)</label>
+                    <input type="number" id="cholesterol" class="form-control form-control-custom" 
+                           placeholder="e.g., 180" min="100" max="400" onchange="updateAnalysis()">
+                </div>
+                
+                <div class="col-md-4">
+                    <label class="form-label fw-bold">Height (cm)</label>
+                    <input type="number" id="height" class="form-control form-control-custom" 
+                           placeholder="e.g., 170" min="100" max="250" onchange="updateAnalysis()">
+                </div>
+                
+                <div class="col-md-4">
+                    <label class="form-label fw-bold">Daily Sweets Intake</label>
+                    <select id="sweetsIntake" class="form-control form-control-custom" onchange="updateAnalysis()">
+                        <option value="none">None</option>
+                        <option value="low">Low (1-2 times/week)</option>
+                        <option value="moderate" selected>Moderate (3-5 times/week)</option>
+                        <option value="high">High (Daily)</option>
+                        <option value="excessive">Excessive (Multiple times/day)</option>
+                    </select>
+                </div>
+            </div>
+            
+            <div class="mt-4 text-center">
+                <button class="btn btn-custom btn-lg me-2" onclick="saveToVault()">
+                    <i class="fas fa-save me-2"></i>Save to Vault
+                </button>
+                <button class="btn btn-custom btn-success-custom btn-lg me-2" onclick="generateReport()">
+                    <i class="fas fa-file-medical me-2"></i>Generate Full Report
+                </button>
+                <button class="btn btn-custom btn-danger-custom btn-lg" onclick="clearAllData()">
+                    <i class="fas fa-trash me-2"></i>Clear All Data
+                </button>
+            </div>
+        </div>
+
+        <!-- BMI Calculator & Weight Analysis -->
+        <div class="health-card" id="calculator">
+            <div class="card-header-custom">
+                <h3><i class="fas fa-weight-scale me-2"></i>BMI & Weight Analysis</h3>
+            </div>
+            
+            <div class="row">
+                <div class="col-md-6">
+                    <div id="bmiResult" class="text-center p-4">
+                        <h4 class="text-muted">Enter your weight and height to calculate BMI</h4>
+                    </div>
+                    
+                    <div class="mt-4">
+                        <h5 class="fw-bold mb-3">Weight Risk Categories:</h5>
+                        <div class="risk-indicator risk-low">
+                            <i class="fas fa-check-circle me-2"></i>
+                            <strong>30-50 kg:</strong> Underweight - May need nutritional support
+                        </div>
+                        <div class="risk-indicator risk-low">
+                            <i class="fas fa-check-circle me-2"></i>
+                            <strong>50-70 kg:</strong> Normal Range - Maintain healthy lifestyle
+                        </div>
+                        <div class="risk-indicator risk-medium">
+                            <i class="fas fa-exclamation-circle me-2"></i>
+                            <strong>70-85 kg:</strong> Overweight - Monitor diet & exercise
+                        </div>
+                        <div class="risk-indicator risk-high">
+                            <i class="fas fa-times-circle me-2"></i>
+                            <strong>85-100+ kg:</strong> Obese - High risk for diabetes & heart disease
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="col-md-6">
+                    <h5 class="fw-bold mb-3">BMI Classification:</h5>
+                    <div class="chart-container">
+                        <canvas id="bmiChart"></canvas>
+                    </div>
+                    
+                    <div class="info-box mt-3">
+                        <strong><i class="fas fa-info-circle me-2"></i>For Age 27:</strong><br>
+                        • Ideal BMI: 18.5 - 24.9<br>
+                        • At your age, maintaining normal weight is crucial for long-term health<br>
+                        • Early intervention prevents chronic diseases in your 30s-40s
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Blood Sugar Analysis -->
+        <div class="health-card">
+            <div class="card-header-custom">
+                <h3><i class="fas fa-tint me-2"></i>Blood Sugar Analysis & Risks</h3>
+            </div>
+            
+            <div class="row">
+                <div class="col-md-6">
+                    <h5 class="fw-bold mb-3">Blood Sugar Levels Guide:</h5>
+                    
+                    <div class="risk-indicator risk-low">
+                        <strong>Below 40-70 mg/dL:</strong> Hypoglycemia (Too Low)<br>
+                        <small>Dangerous - Can cause fainting, confusion, seizures</small>
+                    </div>
+                    
+                    <div class="risk-indicator risk-low">
+                        <strong>70-99 mg/dL:</strong> ✅ Normal (SAFE)<br>
+                        <small>Ideal range for healthy individuals</small>
+                    </div>
+                    
+                    <div class="risk-indicator risk-medium">
+                        <strong>100-125 mg/dL:</strong> ⚠️ Prediabetes<br>
+                        <small>Warning sign - Lifestyle changes needed</small>
+                    </div>
+                    
+                    <div class="risk-indicator risk-high">
+                        <strong>126-180 mg/dL:</strong> 🚨 Diabetes<br>
+                        <small>Medical attention required immediately</small>
+                    </div>
+                    
+                    <div class="risk-indicator risk-high">
+                        <strong>Above 180-200+ mg/dL:</strong> 🆘 Severe Diabetes<br>
+                        <small>Emergency - Risk of stroke, heart attack, organ damage</small>
+                    </div>
+                    
+                    <div class="warning-box mt-3">
+                        <strong><i class="fas fa-exclamation-triangle me-2"></i>At Age 27:</strong><br>
+                        If your blood sugar is consistently above 100 mg/dL, you're at risk for:<br>
+                        • Type 2 Diabetes within 5-10 years<br>
+                        • Cardiovascular disease<br>
+                        • Kidney damage<br>
+                        • Vision problems
+                    </div>
+                </div>
+                
+                <div class="col-md-6">
+                    <h5 class="fw-bold mb-3">Sugar Intake Impact:</h5>
+                    <div class="chart-container">
+                        <canvas id="sugarImpactChart"></canvas>
+                    </div>
+                    
+                    <div class="danger-box mt-3">
+                        <strong><i class="fas fa-ban me-2"></i>Sweets Limits for Your Age (27):</strong><br>
+                        • Maximum added sugar: 25g per day (women) / 36g per day (men)<br>
+                        • That's about 6 teaspoons (women) / 9 teaspoons (men)<br>
+                        • One soda can = 39g sugar (EXCEEDS daily limit!)<br>
+                        • Continuous high sugar intake leads to insulin resistance
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- What Happens When Blood Sugar Increases -->
+        <div class="health-card">
+            <div class="card-header-custom">
+                <h3><i class="fas fa-arrow-up me-2"></i>What Happens When Blood Sugar Spikes?</h3>
+            </div>
+            
+            <div class="row">
+                <div class="col-md-12">
+                    <h5 class="fw-bold mb-3">Immediate Effects (Within Hours):</h5>
+                    
+                    <div class="row g-3">
+                        <div class="col-md-4">
+                            <div class="card h-100 border-warning">
+                                <div class="card-body">
+                                    <h6 class="card-title text-warning">
+                                        <i class="fas fa-brain me-2"></i>Brain & Nervous System
+                                    </h6>
+                                    <ul class="list-unstyled">
+                                        <li>• Headache</li>
+                                        <li>• Difficulty concentrating</li>
+                                        <li>• Blurred vision</li>
+                                        <li>• Dizziness</li>
+                                        <li>• Mood swings</li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="col-md-4">
+                            <div class="card h-100 border-danger">
+                                <div class="card-body">
+                                    <h6 class="card-title text-danger">
+                                        <i class="fas fa-heart me-2"></i>Heart & Circulation
+                                    </h6>
+                                    <ul class="list-unstyled">
+                                        <li>• Increased heart rate</li>
+                                        <li>• High blood pressure</li>
+                                        <li>• Chest discomfort</li>
+                                        <li>• Poor circulation</li>
+                                        <li>• Risk of blood clots</li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="col-md-4">
+                            <div class="card h-100 border-info">
+                                <div class="card-body">
+                                    <h6 class="card-title text-info">
+                                        <i class="fas fa-stomach me-2"></i>Digestive System
+                                    </h6>
+                                    <ul class="list-unstyled">
+                                        <li>• Excessive thirst</li>
+                                        <li>• Frequent urination</li>
+                                        <li>• Nausea</li>
+                                        <li>• Stomach pain</li>
+                                        <li>• Fatigue after eating</li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <h5 class="fw-bold mb-3 mt-4">Severe Consequences (If Uncontrolled):</h5>
+                    
+                    <div class="alert alert-danger">
+                        <h6><i class="fas fa-skull-crossbones me-2"></i>POTENTIAL COLLAPSE SCENARIOS:</h6>
+                        <ol>
+                            <li><strong>Diabetic Ketoacidosis (DKA):</strong> Blood sugar >250 mg/dL + ketones → Coma</li>
+                            <li><strong>Hyperosmolar Hyperglycemic State:</strong> Blood sugar >600 mg/dL → Dehydration, seizures, death</li>
+                            <li><strong>Stroke:</strong> High sugar damages blood vessels → Brain hemorrhage or blockage</li>
+                            <li><strong>Heart Attack:</strong> Sugar accelerates plaque buildup → Artery blockage</li>
+                            <li><strong>Kidney Failure:</strong> Damaged filtering system → Dialysis needed</li>
+                            <li><strong>Amputation:</strong> Poor circulation + nerve damage → Gangrene</li>
+                            <li><strong>Blindness:</strong> Retina damage from high glucose</li>
+                        </ol>
+                    </div>
+                    
+                    <div class="info-box">
+                        <strong><i class="fas fa-lightbulb me-2"></i>Other Reasons for Collapse Besides High Sugar:</strong><br>
+                        • Severe dehydration<br>
+                        • Electrolyte imbalance<br>
+                        • Heart arrhythmia<br>
+                        • Heat stroke<br>
+                        • Severe allergic reaction<br>
+                        • Low blood pressure<br>
+                        • Anemia (from CBC results)<br>
+                        • Infection/sepsis<br>
+                        • Medication side effects
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- CBC Results Prediction -->
+        <div class="health-card">
+            <div class="card-header-custom">
+                <h3><i class="fas fa-vial me-2"></i>CBC Results Prediction & Blood Health</h3>
+            </div>
+            
+            <div class="row">
+                <div class="col-md-6">
+                    <h5 class="fw-bold mb-3">Expected CBC Values for Healthy Individual (Age 27):</h5>
+                    
+                    <table class="table table-bordered">
+                        <thead class="table-dark">
+                            <tr>
+                                <th>Parameter</th>
+                                <th>Normal Range</th>
+                                <th>Your Target</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>Hemoglobin</td>
+                                <td>13.5-17.5 g/dL (M)<br>12.0-15.5 g/dL (F)</td>
+                                <td class="text-success fw-bold">Keep Normal</td>
+                            </tr>
+                            <tr>
+                                <td>White Blood Cells</td>
+                                <td>4,500-11,000/µL</td>
+                                <td class="text-success fw-bold">4,500-10,000</td>
+                            </tr>
+                            <tr>
+                                <td>Platelets</td>
+                                <td>150,000-450,000/µL</td>
+                                <td class="text-success fw-bold">200,000-350,000</td>
+                            </tr>
+                            <tr>
+                                <td>Red Blood Cells</td>
+                                <td>4.5-5.9 M/µL (M)<br>4.1-5.1 M/µL (F)</td>
+                                <td class="text-success fw-bold">Maintain</td>
+                            </tr>
+                            <tr>
+                                <td>Hematocrit</td>
+                                <td>41-50% (M)<br>36-44% (F)</td>
+                                <td class="text-success fw-bold">Normal Range</td>
+                            </tr>
+                            <tr>
+                                <td>Fasting Glucose</td>
+                                <td>70-99 mg/dL</td>
+                                <td class="text-success fw-bold">&lt;100 mg/dL</td>
+                            </tr>
+                            <tr>
+                                <td>HbA1c</td>
+                                <td>&lt;5.7%</td>
+                                <td class="text-success fw-bold">&lt;5.5%</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                    
+                    <div class="info-box mt-3">
+                        <strong>To Keep CBC Normal & Avoid High Blood Sugar:</strong><br>
+                        ✓ Limit sweets to 1-2 times per week maximum<br>
+                        ✓ Choose natural sugars (fruits) over processed<br>
+                        ✓ Exercise 30 minutes daily<br>
+                        ✓ Stay hydrated (8 glasses water/day)<br>
+                        ✓ Get 7-8 hours sleep<br>
+                        ✓ Manage stress levels
+                    </div>
+                </div>
+                
+                <div class="col-md-6">
+                    <h5 class="fw-bold mb-3">If You Continue High Sugar Intake:</h5>
+                    
+                    <div class="danger-box">
+                        <strong>Abnormal CBC Changes Expected:</strong><br>
+                        • ↑ HbA1c (5.7-6.4% = Prediabetes, 6.5%+ = Diabetes)<br>
+                        • ↑ White Blood Cells (inflammation marker)<br>
+                        • ↓ Hemoglobin (anemia from kidney stress)<br>
+                        • Abnormal platelet function<br>
+                        • Elevated triglycerides<br>
+                        • High LDL cholesterol<br>
+                        • Low HDL cholesterol
+                    </div>
+                    
+                    <h5 class="fw-bold mb-3 mt-4">Risk Timeline at Age 27:</h5>
+                    
+                    <div class="chart-container">
+                        <canvas id="riskTimelineChart"></canvas>
+                    </div>
+                    
+                    <div class="warning-box mt-3">
+                        <strong>⚠️ Critical Warning:</strong><br>
+                        If blood sugar stays above 126 mg/dL for 3+ months:<br>
+                        • Permanent diabetes diagnosis likely<br>
+                        • Irreversible organ damage begins<br>
+                        • Life expectancy reduced by 10-15 years<br>
+                        • Quality of life severely impacted
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Cholesterol Analysis -->
+        <div class="health-card">
+            <div class="card-header-custom">
+                <h3><i class="fas fa-heart-pulse me-2"></i>Cholesterol & Heart Disease Risk</h3>
+            </div>
+            
+            <div class="row">
+                <div class="col-md-6">
+                    <h5 class="fw-bold mb-3">Cholesterol Levels Guide:</h5>
+                    
+                    <table class="table table-striped">
+                        <thead>
+                            <tr>
+                                <th>Type</th>
+                                <th>Desirable</th>
+                                <th>Borderline</th>
+                                <th>High Risk</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>Total Cholesterol</td>
+                                <td class="text-success">&lt;200</td>
+                                <td class="text-warning">200-239</td>
+                                <td class="text-danger">≥240</td>
+                            </tr>
+                            <tr>
+                                <td>LDL (Bad)</td>
+                                <td class="text-success">&lt;100</td>
+                                <td class="text-warning">100-159</td>
+                                <td class="text-danger">≥160</td>
+                            </tr>
+                            <tr>
+                                <td>HDL (Good)</td>
+                                <td class="text-success">≥60</td>
+                                <td class="text-warning">40-59</td>
+                                <td class="text-danger">&lt;40</td>
+                            </tr>
+                            <tr>
+                                <td>Triglycerides</td>
+                                <td class="text-success">&lt;150</td>
+                                <td class="text-warning">150-199</td>
+                                <td class="text-danger">≥200</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                    
+                    <div class="info-box">
+                        <strong>Connection Between Sugar & Cholesterol:</strong><br>
+                        High sugar intake → Liver produces more triglycerides → 
+                        Increases LDL cholesterol → Raises heart disease risk by 300%
+                    </div>
+                </div>
+                
+                <div class="col-md-6">
+                    <h5 class="fw-bold mb-3">Heart Attack & Stroke Risk Factors:</h5>
+                    
+                    <div class="risk-indicator risk-high">
+                        <i class="fas fa-heart-crack me-2"></i>
+                        <strong>Combined Risk (High Sugar + High Cholesterol + Overweight):</strong><br>
+                        10x higher risk of heart attack before age 40
+                    </div>
+                    
+                    <div class="chart-container">
+                        <canvas id="heartRiskChart"></canvas>
+                    </div>
+                    
+                    <div class="danger-box mt-3">
+                        <strong>🚨 Emergency Signs - Call Hospital Immediately:</strong><br>
+                        • Chest pain or pressure<br>
+                        • Pain radiating to left arm/jaw<br>
+                        • Shortness of breath<br>
+                        • Cold sweat<br>
+                        • Nausea with chest discomfort<br>
+                        • Sudden severe headache (stroke sign)<br>
+                        • Weakness on one side of body<br>
+                        • Slurred speech
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- VR Visualization Section -->
+        <div class="health-card" id="vr-section">
+            <div class="card-header-custom">
+                <h3><i class="fas fa-vr-cardboard me-2"></i>Interactive 3D Health Visualization</h3>
+                <p class="mb-0">Move your mouse to explore different health scenarios</p>
+            </div>
+            
+            <div class="vr-container" id="vrContainer">
+                <div class="vr-scene" id="vrScene">
+                    <div class="vr-element" style="top: 20%; left: 10%; transform: translateZ(-100px);">
+                        <h6>Healthy Body</h6>
+                        <p>Normal sugar: 70-99</p>
+                        <p>Weight: 50-70kg</p>
+                        <i class="fas fa-check-circle fa-2x text-success"></i>
+                    </div>
+                    
+                    <div class="vr-element" style="top: 20%; right: 10%; transform: translateZ(-200px);">
+                        <h6>Warning Zone</h6>
+                        <p>Sugar: 100-125</p>
+                        <p>Weight: 70-85kg</p>
+                        <i class="fas fa-exclamation-triangle fa-2x text-warning"></i>
+                    </div>
+                    
+                    <div class="vr-element" style="bottom: 20%; left: 10%; transform: translateZ(-150px);">
+                        <h6>Danger Zone</h6>
+                        <p>Sugar: 126-180</p>
+                        <p>Weight: 85-100kg</p>
+                        <i class="fas fa-times-circle fa-2x text-danger"></i>
+                    </div>
+                    
+                    <div class="vr-element" style="bottom: 20%; right: 10%; transform: translateZ(-250px);">
+                        <h6>Critical</h6>
+                        <p>Sugar: 180+</p>
+                        <p>Weight: 100kg+</p>
+                        <i class="fas fa-skull fa-2x text-danger"></i>
+                    </div>
+                    
+                    <div class="vr-element" style="top: 50%; left: 50%; transform: translate(-50%, -50%) translateZ(-50px);">
+                        <h5>Your Current Status</h5>
+                        <p id="vrStatus">Enter data to see visualization</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="mt-3 text-center">
+                <button class="btn btn-custom" onclick="resetVR()">
+                    <i class="fas fa-sync me-2"></i>Reset View
+                </button>
+                <button class="btn btn-custom" onclick="toggleAutoRotate()">
+                    <i class="fas fa-play me-2"></i>Auto Rotate
+                </button>
+            </div>
+        </div>
+
+        <!-- Risk Assessment Summary -->
+        <div class="health-card" id="risks">
+            <div class="card-header-custom">
+                <h3><i class="fas fa-clipboard-check me-2"></i>Complete Risk Assessment Summary</h3>
+            </div>
+            
+            <div id="riskSummary">
+                <div class="text-center p-5">
+                    <i class="fas fa-calculator fa-4x text-muted mb-3"></i>
+                    <h4 class="text-muted">Enter your health data above to see personalized risk assessment</h4>
+                </div>
+            </div>
+        </div>
+
+        <!-- Recommendations -->
+        <div class="health-card">
+            <div class="card-header-custom">
+                <h3><i class="fas fa-lightbulb me-2"></i>Personalized Recommendations for Age 27</h3>
+            </div>
+            
+            <div class="row">
+                <div class="col-md-4">
+                    <div class="card h-100 border-success">
+                        <div class="card-header bg-success text-white">
+                            <h5 class="mb-0"><i class="fas fa-apple-whole me-2"></i>Diet Plan</h5>
+                        </div>
+                        <div class="card-body">
+                            <ul class="list-unstyled">
+                                <li class="mb-2">✓ Limit sweets to 1-2x/week</li>
+                                <li class="mb-2">✓ Replace soda with water</li>
+                                <li class="mb-2">✓ Eat fiber-rich foods</li>
+                                <li class="mb-2">✓ Choose whole grains</li>
+                                <li class="mb-2">✓ Include lean proteins</li>
+                                <li class="mb-2">✓ Add more vegetables</li>
+                                <li class="mb-2">✓ Control portion sizes</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="col-md-4">
+                    <div class="card h-100 border-primary">
+                        <div class="card-header bg-primary text-white">
+                            <h5 class="mb-0"><i class="fas fa-dumbbell me-2"></i>Exercise Plan</h5>
+                        </div>
+                        <div class="card-body">
+                            <ul class="list-unstyled">
+                                <li class="mb-2">✓ 30 min cardio daily</li>
+                                <li class="mb-2">✓ Strength training 3x/week</li>
+                                <li class="mb-2">✓ Walking 10,000 steps</li>
+                                <li class="mb-2">✓ Yoga or stretching</li>
+                                <li class="mb-2">✓ Swimming or cycling</li>
+                                <li class="mb-2">✓ Active hobbies</li>
+                                <li class="mb-2">✓ Reduce sitting time</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="col-md-4">
+                    <div class="card h-100 border-info">
+                        <div class="card-header bg-info text-white">
+                            <h5 class="mb-0"><i class="fas fa-calendar-check me-2"></i>Monitoring</h5>
+                        </div>
+                        <div class="card-body">
+                            <ul class="list-unstyled">
+                                <li class="mb-2">✓ Check blood sugar monthly</li>
+                                <li class="mb-2">✓ Annual CBC test</li>
+                                <li class="mb-2">✓ Yearly cholesterol panel</li>
+                                <li class="mb-2">✓ Track weight weekly</li>
+                                <li class="mb-2">✓ Monitor blood pressure</li>
+                                <li class="mb-2">✓ Regular doctor visits</li>
+                                <li class="mb-2">✓ Keep health journal</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Data Vault Section -->
+        <div class="vault-container" id="vault">
+            <h3 class="mb-4"><i class="fas fa-lock me-2"></i>Secure Health Data Vault</h3>
+            <p class="mb-4">Your saved health records are stored securely in your browser</p>
+            
+            <div class="row mb-4">
+                <div class="col-md-6">
+                    <h5>Saved Records:</h5>
+                    <div id="vaultRecords">
+                        <p class="text-muted">No records saved yet. Enter your data and click "Save to Vault"</p>
+                    </div>
+                </div>
+                
+                <div class="col-md-6">
+                    <h5>Vault Statistics:</h5>
+                    <div class="vault-item">
+                        <span>Total Records:</span>
+                        <span id="totalRecords" class="fw-bold">0</span>
+                    </div>
+                    <div class="vault-item">
+                        <span>Last Updated:</span>
+                        <span id="lastUpdated" class="fw-bold">Never</span>
+                    </div>
+                    <div class="vault-item">
+                        <span>Average Blood Sugar:</span>
+                        <span id="avgSugar" class="fw-bold">N/A</span>
+                    </div>
+                    <div class="vault-item">
+                        <span>Average Weight:</span>
+                        <span id="avgWeight" class="fw-bold">N/A</span>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="text-center">
+                <button class="btn btn-light btn-lg me-2" onclick="exportData()">
+                    <i class="fas fa-download me-2"></i>Export Data
+                </button>
+                <button class="btn btn-outline-light btn-lg me-2" onclick="importData()">
+                    <i class="fas fa-upload me-2"></i>Import Data
+                </button>
+                <button class="btn btn-danger btn-lg" onclick="deleteAllVault()">
+                    <i class="fas fa-trash-can me-2"></i>Delete All Records
+                </button>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Audio Controls -->
+    <div class="audio-controls">
+        <button class="audio-btn" onclick="toggleMusic()" title="Toggle Background Music">
+            <i class="fas fa-music" id="musicIcon"></i>
+        </button>
+        <button class="audio-btn" onclick="toggleSoundEffects()" title="Toggle Sound Effects">
+            <i class="fas fa-volume-up" id="soundIcon"></i>
+        </button>
+        <button class="audio-btn" onclick="stopAllAudio()" title="Stop All Audio">
+            <i class="fas fa-stop"></i>
+        </button>
+    </div>
+
+    <!-- Footer -->
+    <footer class="text-center text-white py-4 mt-5">
+        <p class="mb-0">© 2026 Data Science for Health Report | Interactive Health Dashboard</p>
+        <p class="small mt-2">Disclaimer: This tool is for educational purposes only. Consult a healthcare professional for medical advice.</p>
+    </footer>
+
+    <!-- Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    
+    <script>
+        let vaultData = JSON.parse(localStorage.getItem('healthVault')) || [];
+        let musicPlaying = false;
+        let soundEnabled = true;
+        let audioContext = null;
+        let autoRotate = false;
+        let bmiChartInstance = null;
+        let sugarChartInstance = null;
+        let riskChartInstance = null;
+        let heartChartInstance = null;
+
+        function initAudio() {
+            if (!audioContext) {
+                audioContext = new (window.AudioContext || window.webkitAudioContext)();
+            }
+        }
+
+        function playClickSound() {
+            if (!soundEnabled) return;
+            initAudio();
+            const oscillator = audioContext.createOscillator();
+            const gainNode = audioContext.createGain();
+            oscillator.connect(gainNode);
+            gainNode.connect(audioContext.destination);
+            oscillator.frequency.value = 800;
+            oscillator.type = 'sine';
+            gainNode.gain.setValueAtTime(0.3, audioContext.currentTime);
+            gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.1);
+            oscillator.start(audioContext.currentTime);
+            oscillator.stop(audioContext.currentTime + 0.1);
+        }
+
+        function playSuccessSound() {
+            if (!soundEnabled) return;
+            initAudio();
+            const notes = [523.25, 659.25, 783.99];
+            notes.forEach((freq, i) => {
+                setTimeout(() => {
+                    const osc = audioContext.createOscillator();
+                    const gain = audioContext.createGain();
+                    osc.connect(gain);
+                    gain.connect(audioContext.destination);
+                    osc.frequency.value = freq;
+                    gain.gain.setValueAtTime(0.2, audioContext.currentTime);
+                    gain.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.3);
+                    osc.start();
+                    osc.stop(audioContext.currentTime + 0.3);
+                }, i * 150);
+            });
+        }
+
+        function playWarningSound() {
+            if (!soundEnabled) return;
+            initAudio();
+            const oscillator = audioContext.createOscillator();
+            const gainNode = audioContext.createGain();
+            oscillator.connect(gainNode);
+            gainNode.connect(audioContext.destination);
+            oscillator.frequency.value = 400;
+            oscillator.type = 'square';
+            gainNode.gain.setValueAtTime(0.2, audioContext.currentTime);
+            gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.5);
+            oscillator.start();
+            oscillator.stop(audioContext.currentTime + 0.5);
+        }
+
+        function playDangerSound() {
+            if (!soundEnabled) return;
+            initAudio();
+            const notes = [300, 250, 200];
+            notes.forEach((freq, i) => {
+                setTimeout(() => {
+                    const osc = audioContext.createOscillator();
+                    const gain = audioContext.createGain();
+                    osc.connect(gain);
+                    gain.connect(audioContext.destination);
+                    osc.frequency.value = freq;
+                    osc.type = 'sawtooth';
+                    gain.gain.setValueAtTime(0.3, audioContext.currentTime);
+                    gain.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.4);
+                    osc.start();
+                    osc.stop(audioContext.currentTime + 0.4);
+                }, i * 200);
+            });
+        }
+
+        function toggleMusic() {
+            musicPlaying = !musicPlaying;
+            const icon = document.getElementById('musicIcon');
+            if (musicPlaying) {
+                icon.className = 'fas fa-volume-up';
+                startBackgroundMusic();
+            } else {
+                icon.className = 'fas fa-volume-xmark';
+                stopBackgroundMusic();
+            }
+        }
+
+        function startBackgroundMusic() {
+            initAudio();
+            const baseFreq = 220;
+            const intervals = [0, 4, 7, 11];
+            function playChord() {
+                if (!musicPlaying) return;
+                intervals.forEach(interval => {
+                    const freq = baseFreq * Math.pow(2, interval / 12);
+                    const osc = audioContext.createOscillator();
+                    const gain = audioContext.createGain();
+                    osc.connect(gain);
+                    gain.connect(audioContext.destination);
+                    osc.frequency.value = freq;
+                    osc.type = 'sine';
+                    gain.gain.setValueAtTime(0.05, audioContext.currentTime);
+                    gain.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 2);
+                    osc.start();
+                    osc.stop(audioContext.currentTime + 2);
+                });
+                setTimeout(playChord, 3000);
+            }
+            playChord();
+        }
+
+        function stopBackgroundMusic() {
+            musicPlaying = false;
+        }
+
+        function toggleSoundEffects() {
+            soundEnabled = !soundEnabled;
+            const icon = document.getElementById('soundIcon');
+            icon.className = soundEnabled ? 'fas fa-volume-up' : 'fas fa-volume-xmark';
+        }
+
+        function stopAllAudio() {
+            musicPlaying = false;
+            soundEnabled = false;
+            document.getElementById('musicIcon').className = 'fas fa-volume-xmark';
+            document.getElementById('soundIcon').className = 'fas fa-volume-xmark';
+        }
+
+        function startAIVoice() {
+            if ('speechSynthesis' in window) {
+                const text = "Welcome to your Health Data Science Report. I am your AI health assistant. Please enter your current weight, age, blood sugar level, and other health metrics to receive a personalized analysis. Remember, maintaining blood sugar below 100 mg/dL and weight between 50-70 kilograms is ideal for your age of 27.";
+                const utterance = new SpeechSynthesisUtterance(text);
+                utterance.rate = 0.9;
+                utterance.pitch = 1;
+                utterance.volume = 1;
+                speechSynthesis.speak(utterance);
+            } else {
+                alert('AI Voice not supported in your browser');
+            }
+        }
+
+        function playWelcomeSound() {
+            playSuccessSound();
+            startAIVoice();
+        }
+
+        function updateAnalysis() {
+            playClickSound();
+            const weight = parseFloat(document.getElementById('currentWeight').value) || 0;
+            const height = parseFloat(document.getElementById('height').value) || 0;
+            const sugar = parseFloat(document.getElementById('bloodSugar').value) || 0;
+            
+            if (weight > 0 && height > 0) {
+                const heightInMeters = height / 100;
+                const bmi = weight / (heightInMeters * heightInMeters);
+                displayBMI(bmi, weight);
+            }
+            
+            updateVRVisualization(weight, sugar);
+            updateCharts(sugar, weight);
+        }
+
+        function displayBMI(bmi, weight) {
+            const resultDiv = document.getElementById('bmiResult');
+            let category = '';
+            let colorClass = '';
+            let recommendation = '';
+            
+            if (bmi < 18.5) {
+                category = 'Underweight';
+                colorClass = 'text-info';
+                recommendation = 'Consider increasing caloric intake with nutritious foods';
+            } else if (bmi < 25) {
+                category = 'Normal Weight';
+                colorClass = 'text-success';
+                recommendation = 'Excellent! Maintain your current lifestyle';
+            } else if (bmi < 30) {
+                category = 'Overweight';
+                colorClass = 'text-warning';
+                recommendation = 'Start moderate exercise and reduce sugar intake';
+            } else {
+                category = 'Obese';
+                colorClass = 'text-danger';
+                recommendation = 'Consult a doctor immediately. High risk for diabetes and heart disease';
+            }
+            
+            resultDiv.innerHTML = `
+                <h2 class="${colorClass} fw-bold">${bmi.toFixed(1)}</h2>
+                <h4 class="${colorClass}">${category}</h4>
+                <p class="mt-3">${recommendation}</p>
+                <div class="progress-custom mt-3">
+                    <div class="progress-bar-custom" style="width: ${Math.min(bmi * 2, 100)}%">
+                        BMI: ${bmi.toFixed(1)}
+                    </div>
+                </div>
+            `;
+            
+            updateBMIChart(bmi);
+        }
+
+        function updateBMIChart(currentBMI) {
+            const ctx = document.getElementById('bmiChart').getContext('2d');
+            if (bmiChartInstance) bmiChartInstance.destroy();
+            
+            bmiChartInstance = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: ['Underweight<br><18.5', 'Normal<br>18.5-24.9', 'Overweight<br>25-29.9', 'Obese<br>30+'],
+                    datasets: [{
+                        label: 'BMI Ranges',
+                        data: [18.5, 24.9, 29.9, 40],
+                        backgroundColor: ['rgba(52, 152, 219, 0.7)', 'rgba(39, 174, 96, 0.7)', 'rgba(243, 156, 18, 0.7)', 'rgba(231, 76, 60, 0.7)'],
+                        borderColor: ['rgba(52, 152, 219, 1)', 'rgba(39, 174, 96, 1)', 'rgba(243, 156, 18, 1)', 'rgba(231, 76, 60, 1)'],
+                        borderWidth: 2
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { display: false } },
+                    scales: { y: { beginAtZero: true, max: 45 } }
+                }
+            });
+        }
+
+        function updateCharts(sugar, weight) {
+            updateSugarImpactChart(sugar);
+            updateRiskTimelineChart(sugar);
+            updateHeartRiskChart(sugar, weight);
+        }
+
+        function updateSugarImpactChart(sugar) {
+            const ctx = document.getElementById('sugarImpactChart').getContext('2d');
+            if (sugarChartInstance) sugarChartInstance.destroy();
+            
+            const sugarLevel = sugar || 95;
+            const impactData = [
+                Math.max(0, 100 - sugarLevel),
+                sugarLevel > 100 ? sugarLevel - 100 : 0,
+                sugarLevel > 126 ? (sugarLevel - 126) * 2 : 0
+            ];
+            
+            sugarChartInstance = new Chart(ctx, {
+                type: 'radar',
+                data: {
+                    labels: ['Health Score', 'Risk Factor', 'Danger Level', 'Energy Crash', 'Organ Stress'],
+                    datasets: [{
+                        label: 'Current Impact',
+                        data: impactData.concat([sugarLevel > 150 ? 80 : 30, sugarLevel > 126 ? 70 : 20]),
+                        backgroundColor: 'rgba(231, 76, 60, 0.2)',
+                        borderColor: 'rgba(231, 76, 60, 1)',
+                        borderWidth: 2
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: { r: { beginAtZero: true, max: 100 } }
+                }
+            });
+        }
+
+        function updateRiskTimelineChart(sugar) {
+            const ctx = document.getElementById('riskTimelineChart').getContext('2d');
+            if (riskChartInstance) riskChartInstance.destroy();
+            
+            const sugarLevel = sugar || 95;
+            const years = ['Now (27)', 'Age 30', 'Age 35', 'Age 40', 'Age 45', 'Age 50'];
+            
+            let diabetesRisk, heartRisk;
+            if (sugarLevel < 100) {
+                diabetesRisk = [5, 8, 12, 15, 20, 25];
+                heartRisk = [3, 5, 8, 12, 18, 25];
+            } else if (sugarLevel < 126) {
+                diabetesRisk = [20, 35, 50, 65, 75, 85];
+                heartRisk = [15, 25, 40, 55, 65, 75];
+            } else {
+                diabetesRisk = [50, 70, 85, 95, 98, 100];
+                heartRisk = [40, 60, 75, 85, 92, 98];
+            }
+            
+            riskChartInstance = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: years,
+                    datasets: [{
+                        label: 'Diabetes Risk %',
+                        data: diabetesRisk,
+                        borderColor: 'rgba(231, 76, 60, 1)',
+                        backgroundColor: 'rgba(231, 76, 60, 0.1)',
+                        tension: 0.4,
+                        fill: true
+                    }, {
+                        label: 'Heart Disease Risk %',
+                        data: heartRisk,
+                        borderColor: 'rgba(52, 152, 219, 1)',
+                        backgroundColor: 'rgba(52, 152, 219, 0.1)',
+                        tension: 0.4,
+                        fill: true
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: { y: { beginAtZero: true, max: 100 } }
+                }
+            });
+        }
+
+        function updateHeartRiskChart(sugar, weight) {
+            const ctx = document.getElementById('heartRiskChart').getContext('2d');
+            if (heartChartInstance) heartChartInstance.destroy();
+            
+            const sugarLevel = sugar || 95;
+            const weightKg = weight || 65;
+            
+            let riskScore = 0;
+            if (sugarLevel > 126) riskScore += 40;
+            else if (sugarLevel > 100) riskScore += 20;
+            if (weightKg > 85) riskScore += 30;
+            else if (weightKg > 70) riskScore += 15;
+            
+            const remaining = 100 - riskScore;
+            
+            heartChartInstance = new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Risk Factors', 'Safety Margin'],
+                    datasets: [{
+                        data: [riskScore, remaining],
+                        backgroundColor: ['rgba(231, 76, 60, 0.8)', 'rgba(39, 174, 96, 0.8)'],
+                        borderWidth: 0
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { position: 'bottom' } }
+                }
+            });
+        }
+
+        function updateVRVisualization(weight, sugar) {
+            const vrStatus = document.getElementById('vrStatus');
+            let status = '';
+            let color = '';
+            
+            if (weight >= 30 && weight <= 50) {
+                status = 'Underweight Zone';
+                color = 'text-info';
+            } else if (weight > 50 && weight <= 70) {
+                status = '✅ Healthy Weight';
+                color = 'text-success';
+            } else if (weight > 70 && weight <= 85) {
+                status = '⚠️ Overweight Warning';
+                color = 'text-warning';
+            } else if (weight > 85 && weight <= 100) {
+                status = '🚨 Obese - High Risk';
+                color = 'text-danger';
+            } else if (weight > 100) {
+                status = '🆘 Critical Obesity';
+                color = 'text-danger';
+            }
+            
+            if (sugar > 126) {
+                status += '<br>🚨 DIABETES RANGE';
+                color = 'text-danger';
+            } else if (sugar > 100) {
+                status += '<br>⚠️ Prediabetes';
+                color = 'text-warning';
+            } else if (sugar >= 70 && sugar <= 99) {
+                status += '<br>✅ Normal Sugar';
+            }
+            
+            vrStatus.innerHTML = `<span class="${color} fw-bold">${status}</span>`;
+        }
+
+        function resetVR() {
+            const scene = document.getElementById('vrScene');
+            scene.style.transform = 'rotateY(0deg) rotateX(0deg)';
+            autoRotate = false;
+        }
+
+        function toggleAutoRotate() {
+            autoRotate = !autoRotate;
+            if (autoRotate) animateVR();
+        }
+
+        function animateVR() {
+            if (!autoRotate) return;
+            const scene = document.getElementById('vrScene');
+            let rotation = 0;
+            setInterval(() => {
+                if (!autoRotate) return;
+                rotation += 0.5;
+                scene.style.transform = `rotateY(${rotation}deg)`;
+            }, 50);
+        }
+
+        document.addEventListener('mousemove', (e) => {
+            if (!autoRotate) {
+                const container = document.getElementById('vrContainer');
+                const rect = container.getBoundingClientRect();
+                const x = (e.clientX - rect.left) / rect.width - 0.5;
+                const y = (e.clientY - rect.top) / rect.height - 0.5;
+                const scene = document.getElementById('vrScene');
+                scene.style.transform = `rotateY(${x * 30}deg) rotateX(${-y * 20}deg)`;
+            }
+        });
+
+        function saveToVault() {
+            playSuccessSound();
+            const record = {
+                id: Date.now(),
+                timestamp: new Date().toISOString(),
+                weight: document.getElementById('currentWeight').value,
+                age: document.getElementById('userAge').value,
+                bloodSugar: document.getElementById('bloodSugar').value,
+                cholesterol: document.getElementById('cholesterol').value,
+                height: document.getElementById('height').value,
+                sweetsIntake: document.getElementById('sweetsIntake').value
+            };
+            vaultData.push(record);
+            localStorage.setItem('healthVault', JSON.stringify(vaultData));
+            updateVaultDisplay();
+            showNotification('Record saved successfully!', 'success');
+        }
+
+        function updateVaultDisplay() {
+            const recordsDiv = document.getElementById('vaultRecords');
+            const totalRecordsSpan = document.getElementById('totalRecords');
+            const lastUpdatedSpan = document.getElementById('lastUpdated');
+            
+            totalRecordsSpan.textContent = vaultData.length;
+            
+            if (vaultData.length === 0) {
+                recordsDiv.innerHTML = '<p class="text-muted">No records saved yet. Enter your data and click "Save to Vault"</p>';
+                lastUpdatedSpan.textContent = 'Never';
+                document.getElementById('avgSugar').textContent = 'N/A';
+                document.getElementById('avgWeight').textContent = 'N/A';
+                return;
+            }
+            
+            lastUpdatedSpan.textContent = new Date(vaultData[vaultData.length - 1].timestamp).toLocaleString();
+            
+            const avgSugar = vaultData.reduce((sum, r) => sum + (parseFloat(r.bloodSugar) || 0), 0) / vaultData.length;
+            const avgWeight = vaultData.reduce((sum, r) => sum + (parseFloat(r.weight) || 0), 0) / vaultData.length;
+            
+            document.getElementById('avgSugar').textContent = avgSugar.toFixed(1) + ' mg/dL';
+            document.getElementById('avgWeight').textContent = avgWeight.toFixed(1) + ' kg';
+            
+            let html = '';
+            vaultData.slice().reverse().forEach((record, index) => {
+                const date = new Date(record.timestamp).toLocaleDateString();
+                html += `
+                    <div class="vault-item">
+                        <div>
+                            <strong>Record ${vaultData.length - index}</strong><br>
+                            <small>${date} | Weight: ${record.weight}kg | Sugar: ${record.bloodSugar}mg/dL</small>
+                        </div>
+                        <button class="btn btn-sm btn-danger" onclick="deleteRecord(${record.id})">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </div>
+                `;
+            });
+            recordsDiv.innerHTML = html;
+        }
+
+        function deleteRecord(id) {
+            playWarningSound();
+            vaultData = vaultData.filter(r => r.id !== id);
+            localStorage.setItem('healthVault', JSON.stringify(vaultData));
+            updateVaultDisplay();
+            showNotification('Record deleted', 'warning');
+        }
+
+        function deleteAllVault() {
+            if (confirm('Are you sure you want to delete ALL records? This cannot be undone.')) {
+                playDangerSound();
+                vaultData = [];
+                localStorage.removeItem('healthVault');
+                updateVaultDisplay();
+                showNotification('All records deleted', 'danger');
+            }
+        }
+
+        function exportData() {
+            const dataStr = JSON.stringify(vaultData, null, 2);
+            const blob = new Blob([dataStr], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'health-data-' + new Date().toISOString().split('T')[0] + '.json';
+            a.click();
+            URL.revokeObjectURL(url);
+            showNotification('Data exported successfully', 'success');
+        }
+
+        function importData() {
+            const input = document.createElement('input');
+            input.type = 'file';
+            input.accept = '.json';
+            input.onchange = (e) => {
+                const file = e.target.files[0];
+                const reader = new FileReader();
+                reader.onload = (event) => {
+                    try {
+                        const imported = JSON.parse(event.target.result);
+                        vaultData = [...vaultData, ...imported];
+                        localStorage.setItem('healthVault', JSON.stringify(vaultData));
+                        updateVaultDisplay();
+                        showNotification('Data imported successfully', 'success');
+                    } catch (err) {
+                        showNotification('Error importing data', 'danger');
+                    }
+                };
+                reader.readAsText(file);
+            };
+            input.click();
+        }
+
+        function generateReport() {
+            playSuccessSound();
+            const weight = parseFloat(document.getElementById('currentWeight').value) || 0;
+            const sugar = parseFloat(document.getElementById('bloodSugar').value) || 0;
+            const age = parseInt(document.getElementById('userAge').value) || 27;
+            
+            let reportHTML = '<div class="row">';
+            let overallRisk = 'LOW';
+            let riskColor = 'success';
+            let riskIcon = 'fa-check-circle';
+            
+            if (sugar > 126 || weight > 85) {
+                overallRisk = 'HIGH';
+                riskColor = 'danger';
+                riskIcon = 'fa-times-circle';
+                playDangerSound();
+            } else if (sugar > 100 || weight > 70) {
+                overallRisk = 'MODERATE';
+                riskColor = 'warning';
+                riskIcon = 'fa-exclamation-circle';
+                playWarningSound();
+            }
+            
+            reportHTML += `
+                <div class="col-md-12 mb-4">
+                    <div class="alert alert-${riskColor}">
+                        <h4><i class="fas ${riskIcon} me-2"></i>Overall Risk Level: ${overallRisk}</h4>
+                        <p class="mb-0">Based on your current metrics at age ${age}</p>
+                    </div>
+                </div>
+            `;
+            
+            reportHTML += '<div class="col-md-6"><div class="card mb-3"><div class="card-header bg-primary text-white"><h5 class="mb-0">Weight Analysis</h5></div><div class="card-body">';
+            
+            if (weight < 50) {
+                reportHTML += '<p class="text-info">⚠️ Underweight - Consider nutritional consultation</p>';
+            } else if (weight <= 70) {
+                reportHTML += '<p class="text-success">✅ Healthy weight range for age 27</p>';
+            } else if (weight <= 85) {
+                reportHTML += '<p class="text-warning">⚠️ Overweight - Start reducing sweets and increase exercise</p>';
+            } else {
+                reportHTML += '<p class="text-danger">🚨 Obese - Immediate lifestyle changes required to prevent diabetes</p>';
+            }
+            
+            reportHTML += '</div></div></div>';
+            
+            reportHTML += '<div class="col-md-6"><div class="card mb-3"><div class="card-header bg-info text-white"><h5 class="mb-0">Blood Sugar Analysis</h5></div><div class="card-body">';
+            
+            if (sugar < 70) {
+                reportHTML += '<p class="text-danger">🚨 Hypoglycemia - Too low! Seek medical attention</p>';
+            } else if (sugar <= 99) {
+                reportHTML += '<p class="text-success">✅ Normal range - Keep maintaining healthy habits</p>';
+            } else if (sugar <= 125) {
+                reportHTML += '<p class="text-warning">⚠️ Prediabetes - Reduce sweets immediately, exercise daily</p>';
+            } else {
+                reportHTML += '<p class="text-danger">🚨 DIABETES RANGE - Consult doctor immediately!</p>';
+            }
+            
+            reportHTML += '</div></div></div>';
+            
+            reportHTML += '<div class="col-md-12"><div class="card"><div class="card-header bg-success text-white"><h5 class="mb-0">Personalized Action Plan</h5></div><div class="card-body"><h6>Immediate Actions:</h6><ul>';
+            
+            if (sugar > 100) {
+                reportHTML += '<li>🚫 STOP consuming sweets immediately</li>';
+                reportHTML += '<li>💧 Drink 8-10 glasses of water daily</li>';
+                reportHTML += '<li>🏃‍♂️ Walk 30 minutes every day</li>';
+            }
+            if (weight > 70) {
+                reportHTML += '<li>🥗 Reduce portion sizes by 20%</li>';
+                reportHTML += '<li>🏋️ Add strength training 3x per week</li>';
+            }
+            
+            reportHTML += '<li>📊 Monitor blood sugar weekly</li><li>👨‍⚕️ Schedule doctor appointment</li><li>😴 Get 7-8 hours of sleep</li></ul></div></div></div></div>';
+            
+            document.getElementById('riskSummary').innerHTML = reportHTML;
+            document.getElementById('risks').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function clearAllData() {
+            if (confirm('Clear all input fields?')) {
+                document.getElementById('currentWeight').value = '';
+                document.getElementById('userAge').value = '27';
+                document.getElementById('bloodSugar').value = '';
+                document.getElementById('cholesterol').value = '';
+                document.getElementById('height').value = '';
+                document.getElementById('sweetsIntake').value = 'moderate';
+                document.getElementById('bmiResult').innerHTML = '<h4 class="text-muted">Enter your weight and height to calculate BMI</h4>';
+                document.getElementById('riskSummary').innerHTML = '<div class="text-center p-5"><i class="fas fa-calculator fa-4x text-muted mb-3"></i><h4 class="text-muted">Enter your health data above to see personalized risk assessment</h4></div>';
+                showNotification('All fields cleared', 'info');
+            }
+        }
+
+        function showNotification(message, type) {
+            const notification = document.createElement('div');
+            notification.className = `alert alert-${type} position-fixed`;
+            notification.style.cssText = 'top: 100px; right: 20px; z-index: 9999; min-width: 300px; animation: slideIn 0.3s ease;';
+            notification.innerHTML = `<i class="fas fa-${type === 'success' ? 'check' : type === 'danger' ? 'times' : 'info'}-circle me-2"></i>${message}`;
+            document.body.appendChild(notification);
+            setTimeout(() => {
+                notification.style.animation = 'slideOut 0.3s ease';
+                setTimeout(() => notification.remove(), 300);
+            }, 3000);
+        }
+
+        window.addEventListener('scroll', () => {
+            const navbar = document.querySelector('.navbar-custom');
+            if (window.scrollY > 50) {
+                navbar.classList.add('scrolled');
+            } else {
+                navbar.classList.remove('scrolled');
+            }
+        });
+
+        document.addEventListener('DOMContentLoaded', () => {
+            updateVaultDisplay();
+            document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+                anchor.addEventListener('click', function (e) {
+                    e.preventDefault();
+                    const target = document.querySelector(this.getAttribute('href'));
+                    if (target) {
+                        target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                    }
+                });
+            });
+        });
+    </script>
+</body>
+</html>
